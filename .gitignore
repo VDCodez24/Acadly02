@@ -11,3 +11,7 @@ build
 # Local video sources (upload to MongoDB; do not commit large binaries)
 Videos/*.mp4
 Videos/**/*.mp4
+
+# Python bytecode
+__pycache__/
+*.pyc

@@ -34,6 +34,7 @@ if (process.env.TRUST_PROXY === "true") {
 
 app.use(
   helmet({
+    contentSecurityPolicy: false,
     hsts: IS_PRODUCTION
       ? {
           maxAge: 31536000,
@@ -44,10 +45,12 @@ app.use(
   })
 );
 
+app.use(compression());
+
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.includes(origin) || (!IS_PRODUCTION && allowedOrigins.length === 0)) {
         return callback(null, true);
       }
       return callback(new Error("Origin not allowed by CORS"));

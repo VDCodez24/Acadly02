@@ -4,6 +4,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../config/jwt');
 const db = require('../db_config');
 const { logUserActivity } = require('../middleware_auth');
 
@@ -28,7 +29,7 @@ function getCookieOptions(maxAgeMs) {
 function generateTokens(userId, email, role) {
   const accessToken = jwt.sign(
     { user_id: userId, email, role },
-    process.env.JWT_SECRET || 'your-secret-key',
+    getJwtSecret(),
     { expiresIn: '24h' }
   );
 
@@ -348,7 +349,7 @@ router.post('/logout', async (req, res) => {
     // Verify and decode token
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET || 'your-secret-key'
+      getJwtSecret()
     );
 
     // Delete session from database
@@ -394,7 +395,7 @@ router.post('/forgot-password', async (req, res) => {
     // Generate reset token
     const resetToken = jwt.sign(
       { user_id: userId, type: 'reset' },
-      process.env.JWT_SECRET || 'your-secret-key',
+      getJwtSecret(),
       { expiresIn: '1h' }
     );
 
@@ -441,7 +442,7 @@ router.post('/reset-password', async (req, res) => {
     // Verify reset token
     const decoded = jwt.verify(
       reset_token,
-      process.env.JWT_SECRET || 'your-secret-key'
+      getJwtSecret()
     );
 
     // Check if token exists in DB
@@ -497,7 +498,7 @@ router.get('/verify', async (req, res) => {
     // Verify token
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET || 'your-secret-key'
+      getJwtSecret()
     );
 
     // Check if session is valid

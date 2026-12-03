@@ -17,9 +17,10 @@ async function verifyToken(req, res, next) {
     }
 
     const jwt = require('jsonwebtoken');
+    const { getJwtSecret } = require('../config/jwt');
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET || 'your-secret-key'
+      getJwtSecret()
     );
     
     req.user_id = decoded.user_id;

@@ -1,6 +1,7 @@
 "use strict";
 
 const jwt = require("jsonwebtoken");
+const { getJwtSecret } = require("./config/jwt");
 const db = require("../DataBase/db_config");
 
 function extractBearer(req) {
@@ -14,7 +15,7 @@ async function verifyJwtSession(req, res, next) {
     const token = extractBearer(req);
     if (!token) return res.status(401).json({ error: "Authorization token required" });
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "your-secret-key");
+    const decoded = jwt.verify(token, getJwtSecret());
     const [sessions] = await db.query(
       `SELECT id FROM user_sessions WHERE user_id = ? AND session_token = ? AND expires_at > NOW() LIMIT 1`,
       [decoded.user_id, token]

@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8002";
+const API_BASE = window.ACADLY_VIDEOHUB_API || `${window.location.protocol}//${window.location.hostname}:8002`;
 
 const statusBox = document.getElementById("status");
 const languageSelect = document.getElementById("languageSelect");
