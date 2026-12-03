@@ -298,22 +298,26 @@ app.use((req, res) => {
 // -------------------- SERVER -------------------- //
 const canStartTlsServer = tlsKeyPath && tlsCertPath;
 
-if (canStartTlsServer) {
-  const httpsOptions = {
-    key: fs.readFileSync(path.resolve(tlsKeyPath)),
-    cert: fs.readFileSync(path.resolve(tlsCertPath)),
-  };
+if (!process.env.VERCEL) {
+  if (canStartTlsServer) {
+    const httpsOptions = {
+      key: fs.readFileSync(path.resolve(tlsKeyPath)),
+      cert: fs.readFileSync(path.resolve(tlsCertPath)),
+    };
 
-  if (tlsCaPath) {
-    httpsOptions.ca = fs.readFileSync(path.resolve(tlsCaPath));
+    if (tlsCaPath) {
+      httpsOptions.ca = fs.readFileSync(path.resolve(tlsCaPath));
+    }
+
+    https.createServer(httpsOptions, app).listen(PORT, () => {
+      console.log(`🔐 HTTPS server running at https://localhost:${PORT}`);
+    });
+  } else {
+    http.createServer(app).listen(PORT, () => {
+      console.log(`🚀 HTTP server running at http://localhost:${PORT}`);
+      console.log("ℹ️ TLS not enabled. Set TLS_KEY_PATH and TLS_CERT_PATH to enable HTTPS.");
+    });
   }
-
-  https.createServer(httpsOptions, app).listen(PORT, () => {
-    console.log(`🔐 HTTPS server running at https://localhost:${PORT}`);
-  });
-} else {
-  http.createServer(app).listen(PORT, () => {
-    console.log(`🚀 HTTP server running at http://localhost:${PORT}`);
-    console.log("ℹ️ TLS not enabled. Set TLS_KEY_PATH and TLS_CERT_PATH to enable HTTPS.");
-  });
 }
+
+module.exports = app;
